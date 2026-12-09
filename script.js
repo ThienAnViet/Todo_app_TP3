@@ -67,14 +67,19 @@ function createTodoItem(text, completed = false) {
   const span = document.createElement("span");
   span.className = "todo-text";
   // TODO : mets `text` dans le span (utilise textContent, pas innerHTML)
-  
+  span.textContent = "text";
 
   // TODO : crée le <button> de suppression :
   //   - className "delete-btn"
   //   - type "button"
   //   - textContent "✕"
+  const button = document.createElement("button");
+  button.className = "button";
+  button.type = "button";
+  button.textContent = "X";
 
   // TODO : ajoute la checkbox, le span et le bouton au li (li.append(...))
+  li.append(checkbox,span,button);
 
   return li;
 }
