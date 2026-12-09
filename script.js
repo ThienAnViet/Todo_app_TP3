@@ -88,16 +88,32 @@ function createTodoItem(text, completed = false) {
 // ---------- Étape 4 : Gérer la soumission du formulaire (structure fournie) ----------
 form.addEventListener("submit", (event) => {
   // TODO : appelle event.preventDefault() pour éviter le rechargement de la page
+  event.preventDefault();
 
   // TODO : lis input.value et nettoie-le avec trim()
+  let lireInput = input.value;
+  let trim = lireInput.trim();
 
   // TODO : si le texte est vide -> showError("Veuillez saisir une tâche.") puis return
+  if (lireInput === "0") {
+    console.log("Veuillez saisir une tâche.");
+    return;
+  }
 
   // TODO : sinon :
   //   1. hideError()
   //   2. crée la tâche avec createTodoItem(...) et ajoute-la à `list` (appendChild)
   //   3. vide l'input (input.value = "") et redonne-lui le focus (input.focus())
   //   4. updateCounter() et saveTodos()
+  else {
+    hideError();
+    list.appendChild(createTodoItem());
+    input.value = "";
+    input.value = input.focus();
+    updateCounter();
+    saveTodos();
+  }
+
 });
 
 
