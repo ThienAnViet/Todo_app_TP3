@@ -154,10 +154,16 @@ function updateCounter() {
 
   // TODO : écris le texte dans `counter` (textContent).
   //        Utilise "tâche restante" quand remaining vaut 0 ou 1, "tâches restantes" sinon.
-  if (counter.value === 0 || counter.value === 1) {
-    counter.textContent("tâche restante");
+  const txt = counter.textContent;
+  const length = txt.length;
+  if (length.value === 0 || length.value === 1) {
+    counter.textContent = "tâche restante";
+    const test1 = counter.textContent;
+    console.log(test1);
   } else {
-    counter.textContent("tâches restantes");
+    counter.textContent = "tâches restantes";
+    const test2 = counter.textContent;
+    console.log(test2);
   }
   
 }
@@ -167,9 +173,10 @@ function updateCounter() {
 clearBtn.addEventListener("click", () => {
   // TODO : sélectionne tous les li.completed (querySelectorAll) et supprime-les un par un
   //        (forEach + remove())
-  const liCompleted = querySelectorAll(li.completed);
-  liCompleted.forEach("supprimer", () => {
-    remove(liCompleted);
+  let liCompleted = querySelectorAll("li.completed");
+  console.log(liCompleted);
+  liCompleted.forEach( () => {
+    liCompleted.remove();
   });
 
   // TODO : updateCounter() et saveTodos()
@@ -191,6 +198,8 @@ function saveTodos() {
   // TODO : parcours list.querySelectorAll("li") et, pour chaque <li>, ajoute un objet (push) :
   //   text      -> le texte de son élément ".todo-text"
   //   completed -> le <li> a-t-il la classe "completed" ?
+
+
 
   // TODO : sauvegarde-le : localStorage.setItem(STORAGE_KEY, JSON.stringify(todos))
 }
