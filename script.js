@@ -153,19 +153,8 @@ function updateCounter() {
   const remaining = list.querySelectorAll("li:not(.completed)").length;
 
   // TODO : écris le texte dans `counter` (textContent).
-  //        Utilise "tâche restante" quand remaining vaut 0 ou 1, "tâches restantes" sinon.
-  const txt = counter.textContent;
-  const length = txt.length;
-  if (length.value === 0 || length.value === 1) {
-    counter.textContent = "tâche restante";
-    const test1 = counter.textContent;
-    console.log(test1);
-  } else {
-    counter.textContent = "tâches restantes";
-    const test2 = counter.textContent;
-    console.log(test2);
-  }
-  
+  //        Utilise "tâche restante" quand remaining vaut 0 ou 1, "tâches restantes" sinon.  
+  counter.textContent = `${remaining} ${remaining <= 1 ? "tâche restante" : "tâches restantes"}`;
 }
 
 
@@ -173,17 +162,16 @@ function updateCounter() {
 clearBtn.addEventListener("click", () => {
   // TODO : sélectionne tous les li.completed (querySelectorAll) et supprime-les un par un
   //        (forEach + remove())
-  let liCompleted = querySelectorAll("li.completed");
+  let liCompleted = document.querySelectorAll("li.completed");
   console.log(liCompleted);
-  liCompleted.forEach( () => {
-    liCompleted.remove();
+  liCompleted.forEach( (li) => {
+    li.remove();
   });
 
   // TODO : updateCounter() et saveTodos()
   updateCounter();
   saveTodos();
 });
-
 
 // ---------- Étape 8 : localStorage (OBLIGATOIRE) ----------
 // localStorage ne stocke que du texte, donc on convertit avec JSON :
@@ -198,10 +186,16 @@ function saveTodos() {
   // TODO : parcours list.querySelectorAll("li") et, pour chaque <li>, ajoute un objet (push) :
   //   text      -> le texte de son élément ".todo-text"
   //   completed -> le <li> a-t-il la classe "completed" ?
-
+  const parcours = list.querySelectorAll("li");
+  parcours.forEach ( (li) => {
+    if (li.className == "completed") {
+      todos.push(li);
+    }
+  })
 
 
   // TODO : sauvegarde-le : localStorage.setItem(STORAGE_KEY, JSON.stringify(todos))
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
 }
 
 function loadTodos() {
@@ -212,6 +206,16 @@ function loadTodos() {
   //        Pour chaque objet, ajoute createTodoItem(text, completed) à `list`.
   //        Entoure le parsing d'un try/catch : des données corrompues ne doivent pas
   //        faire planter l'appli (affiche l'erreur avec console.error et supprime la clé).
+  let objet = JSON.parse(raw);
+  try {
+    objet.forEach( (objet) => {
+    list = document.add(createTodoItem(objet.textContent , completed == false));
+    });
+  } catch (error) {
+    const erreur = console.error();
+    console.log(erreur);
+  }
+  
 }
 
 
