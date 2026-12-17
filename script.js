@@ -52,34 +52,30 @@ function createTodoItem(text, completed = false) {
   const li = document.createElement("li");
   // TODO : si `completed` est vrai, ajoute la classe "completed" au li (classList.add)
   if (completed === true) {
-    li = document.classList.add('completed');
-    return li;
+    li.classList.add("completed");
   }
 
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   // TODO : règle checkbox.checked pour qu'elle corresponde à `completed`
-  if (checkbox.checked === true) {
-    checkbox.checked = completed;
-    return checkbox.checked;
-  }
+  checkbox.checked = completed;
 
   const span = document.createElement("span");
   span.className = "todo-text";
   // TODO : mets `text` dans le span (utilise textContent, pas innerHTML)
-  span.textContent = "text";
+  span.textContent = text;
 
   // TODO : crée le <button> de suppression :
   //   - className "delete-btn"
   //   - type "button"
   //   - textContent "✕"
   const button = document.createElement("button");
-  button.className = "button";
+  button.className = "delete-btn";
   button.type = "button";
-  button.textContent = "X";
+  button.textContent = "✕";
 
   // TODO : ajoute la checkbox, le span et le bouton au li (li.append(...))
-  li.append(checkbox,span,button);
+  li.append(checkbox, span, button);
 
   return li;
 }
@@ -91,25 +87,30 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
 
   // TODO : lis input.value et nettoie-le avec trim()
-  let lireInput = input.value;
-  let trim = lireInput.trim();
+  const lireInput = input.value.trim();
 
   // TODO : si le texte est vide -> showError("Veuillez saisir une tâche.") puis return
-  if (lireInput === "0") {
-    console.log("Veuillez saisir une tâche.");
+  if (lireInput === "") {
+    showError("Veuillez saisir une tâche.");
     return;
-  }
 
-  // TODO : sinon :
-  //   1. hideError()
-  //   2. crée la tâche avec createTodoItem(...) et ajoute-la à `list` (appendChild)
-  //   3. vide l'input (input.value = "") et redonne-lui le focus (input.focus())
-  //   4. updateCounter() et saveTodos()
-  else {
+    // TODO : sinon :
+    //   1. hideError()
+    //   2. crée la tâche avec createTodoItem(...) et ajoute-la à `list` (appendChild)
+    //   3. vide l'input (input.value = "") et redonne-lui le focus (input.focus())
+    //   4. updateCounter() et saveTodos()
+  } else {
+    // 1. Cacher le message d'erreur
     hideError();
-    list.appendChild(createTodoItem());
+
+    // 2. Créer et ajouter la tâche
+    list.appendChild(createTodoItem(lireInput));
+
+    // 3. Vider le champ et lui redonner le focus
     input.value = "";
-    input.value = input.focus();
+    input.focus();
+
+    // 4. Mettre à jour le compteur et sauvegarder
     updateCounter();
     saveTodos();
   }
@@ -138,11 +139,14 @@ list.addEventListener("change", (event) => {
   //        event.target.closest("li").classList.toggle("completed", event.target.checked)
   //   2. updateCounter() et saveTodos()
   if (event.target.type === "checkbox") {
-    event.target.closest("li").classList.toggle("completed", event.target.checked);
+
+    event.target.closest("li").classList.toggle(
+      "completed",
+      event.target.checked
+    );
     updateCounter();
     saveTodos();
   }
-
 });
 
 
@@ -154,21 +158,20 @@ function updateCounter() {
 
   // TODO : écris le texte dans `counter` (textContent).
   //        Utilise "tâche restante" quand remaining vaut 0 ou 1, "tâches restantes" sinon.  
-  counter.textContent = `${remaining} ${remaining <= 1 ? "tâche restante" : "tâches restantes"}`;
+  counter.textContent = `${remaining} ${remaining <= 1 ? "tâche restante" : "tâches restantes"
+    }`;
 }
-
 
 // ---------- Étape 7 : Supprimer les tâches terminées (structure fournie) ----------
 clearBtn.addEventListener("click", () => {
   // TODO : sélectionne tous les li.completed (querySelectorAll) et supprime-les un par un
   //        (forEach + remove())
-  let liCompleted = document.querySelectorAll("li.completed");
-  console.log(liCompleted);
-  liCompleted.forEach( (li) => {
+  const liCompleted = list.querySelectorAll("li.completed");
+
+  liCompleted.forEach((li) => {
     li.remove();
   });
 
-  // TODO : updateCounter() et saveTodos()
   updateCounter();
   saveTodos();
 });
@@ -187,12 +190,13 @@ function saveTodos() {
   //   text      -> le texte de son élément ".todo-text"
   //   completed -> le <li> a-t-il la classe "completed" ?
   const parcours = list.querySelectorAll("li");
-  parcours.forEach ( (li) => {
-    if (li.className == "completed") {
-      todos.push(li);
-    }
-  })
 
+  parcours.forEach((li) => {
+    todos.push({
+      text: li.querySelector(".todo-text").textContent,
+      completed: li.classList.contains("completed")
+    });
+  });
 
   // TODO : sauvegarde-le : localStorage.setItem(STORAGE_KEY, JSON.stringify(todos))
   localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
@@ -206,16 +210,17 @@ function loadTodos() {
   //        Pour chaque objet, ajoute createTodoItem(text, completed) à `list`.
   //        Entoure le parsing d'un try/catch : des données corrompues ne doivent pas
   //        faire planter l'appli (affiche l'erreur avec console.error et supprime la clé).
-  let objet = JSON.parse(raw);
   try {
-    objet.forEach( (objet) => {
-    list = document.add(createTodoItem(objet.textContent , completed == false));
+    const todos = JSON.parse(raw);
+
+    todos.forEach((todo) => {
+      list.appendChild(createTodoItem(todo.text, todo.completed));
     });
+
   } catch (error) {
-    const erreur = console.error();
-    console.log(erreur);
+    console.error("Erreur lors du chargement :", error);
+    localStorage.removeItem(STORAGE_KEY);
   }
-  
 }
 
 
@@ -223,6 +228,17 @@ function loadTodos() {
 // a) Double-clic sur le texte d'une tâche pour la modifier (et sauvegarder le changement).
 // b) Boutons de filtre "Toutes / Actives / Terminées".
 // c) Un bouton pour tout cocher / tout décocher.
+list.addEventListener("dblclick", (event) => {
+  if (event.target.classList.contains("todo-text")) {
+    const nouveauTexte = prompt("Modifier la tâche :", event.target.textContent);
+
+    if (nouveauTexte !== null && nouveauTexte.trim() !== "") {
+      event.target.textContent = nouveauTexte.trim();
+
+      saveTodos();
+    }
+  }
+});
 
 
 // ---------- Démarrage (FOURNI) ----------
